@@ -84,17 +84,35 @@ const PORTFOLIOS = [
     bg: "#f4f5fc",
     border: "#5c6bc0",
     accent: "#aeb6e8",
-    // Sold SPMO on 8/25/26 for $282.50 (a $17.50 loss) and split it across
-    // IGV/CRCL/IBIT. Sold those on 9/23/26 at the live price for $304.14
-    // (a $21.64 gain), so $4.14 is banked overall against the original $300,
-    // and went 50/50 into TSLA and SPCX at the live price. `buyPrice` pins
-    // the purchase to that moment instead of the day's open.
+    // Sold SPMO on 8/25/26 for $282.50 (a $17.50 loss), then IGV/CRCL/IBIT on
+    // 9/23/26 for $304.14, then TSLA/SPCX on 10/5/26 at the live price for
+    // $318.15 (a $14.01 gain), so $18.15 is banked overall against the
+    // original $300. All $318.15 went into 11 stocks + 5 Vanguard sector ETFs
+    // at the target weights below. TSLA and SPCX were re-bought at the same
+    // price they sold for; the rest at the 10:59am ET bid/ask midpoint.
+    // `buyPrice` pins each purchase to that moment instead of the day's open.
     stake: 300,
-    realizedGain: 4.14,
+    realizedGain: 18.15,
     realizedNote: "past trades",
     holdings: [
-      { ticker: "TSLA", invested: 152.07, buyPrice: 380.355 },
-      { ticker: "SPCX", invested: 152.07, buyPrice: 152.045 },
+      { ticker: "SPCX", invested: 39.77, buyPrice: 167.68 },    // 12.5%
+      { ticker: "NVDA", invested: 36.59, buyPrice: 237.175 },   // 11.5%
+      { ticker: "TSLA", invested: 28.63, buyPrice: 376.30 },    // 9%
+      { ticker: "GOOG", invested: 27.04, buyPrice: 340.775 },   // 8.5%
+      { ticker: "MSFT", invested: 25.45, buyPrice: 526.17 },    // 8%
+      // North has held AMZN since the start, so this buy carries its own date
+      // instead of going in LATER_BUYS (which would reprice North's AMZN).
+      { ticker: "AMZN", invested: 25.45, buyPrice: 251.715, buyDate: "2026-10-05" },  // 8%
+      { ticker: "AVGO", invested: 23.86, buyPrice: 361.785 },   // 7.5%
+      { ticker: "SHOP", invested: 17.50, buyPrice: 158.395 },   // 5.5%
+      { ticker: "MU", invested: 12.73, buyPrice: 1068.36 },     // 4%
+      { ticker: "GWRE", invested: 11.14, buyPrice: 160.875 },   // 3.5%
+      { ticker: "SPOT", invested: 6.36, buyPrice: 483.68 },     // 2%
+      { ticker: "VIS", invested: 15.91, buyPrice: 326.95 },     // 5%
+      { ticker: "VPU", invested: 14.32, buyPrice: 173.65 },     // 4.5%
+      { ticker: "VHT", invested: 12.73, buyPrice: 311.585 },    // 4%
+      { ticker: "VAW", invested: 11.13, buyPrice: 221.005 },    // 3.5%
+      { ticker: "VFH", invested: 9.54, buyPrice: 130.93 },      // 3%
     ],
   },
 ];
@@ -112,6 +130,9 @@ function calcPortfolio(portfolio, prices, basePrices, dividends = {}, asOf = nul
     // A holding bought mid-session at a specific price carries `buyPrice`;
     // everything else uses the server's open on its buy date.
     const bp = h.buyPrice ?? basePrices[h.ticker];
+    // Buy dates are per ticker on the server, except a holding bought later
+    // than someone else's position in the same ticker carries its own.
+    const buyDate = h.buyDate ?? buyDates[h.ticker];
     const quote = prices[h.ticker];
     const cp = quote?.price;
     const prevClose = quote?.prevClose;
@@ -129,6 +150,9 @@ function calcPortfolio(portfolio, prices, basePrices, dividends = {}, asOf = nul
     let cashPrev = 0;         // paid TODAY counts as part of today's gain
     let received = 0;
     for (const d of dividends[h.ticker] || []) {
+      // The server gated these by the ticker's (earlier) buy date; a holding
+      // with its own later date only collects if it held through the ex-date.
+      if (h.buyDate && d.exDate < h.buyDate) continue;
       const amount = shares * d.rate;
       received += amount;
       if (d.reinvestPrice > 0) shares += amount / d.reinvestPrice;
@@ -140,7 +164,7 @@ function calcPortfolio(portfolio, prices, basePrices, dividends = {}, asOf = nul
     // overnight. Measure its first day from the price actually paid, so the
     // buyer isn't handed a gain (or loss) from a gap they never sat through.
     // This resolves itself tomorrow, when a real prior close exists.
-    const boughtToday = asOf && buyDates[h.ticker] >= asOf;
+    const boughtToday = asOf && buyDate >= asOf;
     const prevRef = boughtToday ? bp : prevClose;
 
     const val = shares * cp + cash;

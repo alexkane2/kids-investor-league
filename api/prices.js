@@ -12,7 +12,10 @@
 //                position was bought, each annotated with the closing price on
 //                its pay date so the app can reinvest it into more shares.
 
-const TICKERS = ["AMZN", "AVGE", "VOO", "QQQ", "SCHD", "SGOV", "GDX", "AVSC", "SPMO", "QQQM", "AVUV", "AVDV", "AVEM", "TSLA", "SPCX"];
+const TICKERS = [
+  "AMZN", "AVGE", "VOO", "QQQ", "SCHD", "SGOV", "GDX", "AVSC", "SPMO", "QQQM", "AVUV", "AVDV", "AVEM", "TSLA", "SPCX",
+  "NVDA", "GOOG", "MSFT", "AVGO", "SHOP", "MU", "GWRE", "SPOT", "VIS", "VPU", "VHT", "VAW", "VFH",
+];
 
 // Fixed starting line: the trading day the league began. "Total" gains are
 // measured from this day's market open and stay anchored here permanently.
@@ -23,16 +26,34 @@ const ANCHOR_DATE = "2026-06-17";
 // mid-league switch isn't credited with moves from before the money went in.
 // It also gates dividends: you only collect one if you held through the ex-date.
 //
-// NOTE: buy dates are per TICKER, not per person. If two people ever hold the
-// same ticker bought on different dates, this needs to move onto the holding.
+// NOTE: buy dates here are per TICKER, not per person. When two people hold
+// the same ticker bought on different dates, keep the EARLIER buy here and
+// give the later holding its own `buyDate` + `buyPrice` in App.jsx (see Al's
+// AMZN). Dividends are gated by this date, so the earlier one must win.
 const LATER_BUYS = {
   SPMO: "2026-09-23",  // Hudson's switch out of his five stocks
   QQQM: "2026-09-23",
   AVUV: "2026-09-23",
   AVDV: "2026-09-23",
   AVEM: "2026-09-23",
-  TSLA: "2026-09-23",  // Al's switch out of IGV/CRCL/IBIT
-  SPCX: "2026-09-23",
+  // Al's switch out of TSLA/SPCX into 11 stocks + 5 sector ETFs. TSLA and SPCX
+  // were re-bought in the same switch, so their date moves up too. AMZN is
+  // missing on purpose: North has held it since the start.
+  TSLA: "2026-10-05",
+  SPCX: "2026-10-05",
+  NVDA: "2026-10-05",
+  GOOG: "2026-10-05",
+  MSFT: "2026-10-05",
+  AVGO: "2026-10-05",
+  SHOP: "2026-10-05",
+  MU: "2026-10-05",
+  GWRE: "2026-10-05",
+  SPOT: "2026-10-05",
+  VIS: "2026-10-05",
+  VPU: "2026-10-05",
+  VHT: "2026-10-05",
+  VAW: "2026-10-05",
+  VFH: "2026-10-05",
 };
 
 const buyDateFor = ticker => LATER_BUYS[ticker] || ANCHOR_DATE;
@@ -53,7 +74,7 @@ function nextDay(date) {
 // Pages are requested at 1000 rows, the size Alpaca's own SDK uses — a larger
 // limit risks a 400, and a rejected bars call would blank out every holding.
 // The page cap is a safety stop against a bad next_page_token spinning forever;
-// at ~3,800 daily bars a year across these tickers it allows several years.
+// at ~7,000 daily bars a year across these tickers it allows over two years.
 async function fetchAllPages(url, headers, merge) {
   const acc = {};
   let pageToken = null;

@@ -59,8 +59,9 @@ app still serves prices and keeps the last known dividend history rather than
 wiping it to zero. `dividendsOk: false` in the API response flags that case.
 
 Two things to know about the current model: buy dates live per *ticker* in
-`LATER_BUYS`, so two people holding the same ticker bought on different dates
-would need that moved onto the holding. And bars are fetched with
+`LATER_BUYS`, so when two people hold the same ticker bought on different dates,
+the earlier buy stays there and the later holding carries its own `buyDate` and
+`buyPrice` (see Al's AMZN). And bars are fetched with
 `adjustment=split` on purpose — `adjustment=all` would bake dividends into the
 prices and count them twice.
 
@@ -93,6 +94,9 @@ portfolio:
 Then list the new holdings with the cash actually redeployed, and register the
 buy date in `LATER_BUYS` in `api/prices.js` so the new positions are priced from
 the open on the day they were bought rather than the league's start date.
+If the trade happened mid-session, also set `buyPrice` on each holding to pin it
+to the price actually paid. If someone else already holds that ticker from an
+earlier date, leave `LATER_BUYS` alone and put `buyDate` on the holding instead.
 
 Total return stays `current value − redeployed cash + realized gain`, measured
 against the original stake.
