@@ -10,20 +10,20 @@ const PORTFOLIOS = [
     bg: "#fff5f5",
     border: "#e84545",
     accent: "#ff8c8c",
-    // Sold everything (NVDA, GEV, AMZN, LLY, MP, plus the LLY dividend shares)
-    // at the 9/23/26 open for $299.98 — a $0.02 loss on the original $300 —
-    // and put the proceeds into a 40/20/20/10/10 ETF mix bought at that same
-    // open. `stake` keeps the league basis at $300 and `realizedGain` carries
-    // the closed loss forward, same as Al's switch.
+    // Sold his five stocks at the 9/23/26 open for $299.98 (a $0.02 loss) and
+    // went into SPMO/QQQM/AVUV/AVDV/AVEM. Sold those after the close on
+    // 10/29/26 at the live price for $286.40 (a $13.58 loss), so $13.60 is
+    // banked overall against the original $300, and split it evenly across
+    // AMZN, CMG, MCD and TGT at the live price. AMZN carries its own `buyDate`
+    // because North has held AMZN since the league's start date.
     stake: 300,
-    realizedGain: -0.02,
-    realizedNote: "sold stocks",
+    realizedGain: -13.60,
+    realizedNote: "past trades",
     holdings: [
-      { ticker: "SPMO", invested: 119.99 },  // 40%
-      { ticker: "QQQM", invested: 60.00 },   // 20%
-      { ticker: "AVUV", invested: 60.00 },   // 20%
-      { ticker: "AVDV", invested: 30.00 },   // 10%
-      { ticker: "AVEM", invested: 29.99 },   // 10%
+      { ticker: "AMZN", invested: 71.60, buyPrice: 231.72, buyDate: "2026-10-29" },
+      { ticker: "CMG", invested: 71.60, buyPrice: 31.16 },
+      { ticker: "MCD", invested: 71.60, buyPrice: 257.76 },
+      { ticker: "TGT", invested: 71.60, buyPrice: 151.88 },
     ],
   },
   {
@@ -112,6 +112,9 @@ function calcPortfolio(portfolio, prices, basePrices, dividends = {}, asOf = nul
     // A holding bought mid-session at a specific price carries `buyPrice`;
     // everything else uses the server's open on its buy date.
     const bp = h.buyPrice ?? basePrices[h.ticker];
+    // A holding can carry its own `buyDate` when someone else holds the same
+    // ticker from an earlier date; otherwise the server's per-ticker date applies.
+    const buyDate = h.buyDate ?? buyDates[h.ticker];
     const quote = prices[h.ticker];
     const cp = quote?.price;
     const prevClose = quote?.prevClose;
@@ -122,13 +125,15 @@ function calcPortfolio(portfolio, prices, basePrices, dividends = {}, asOf = nul
     // the NEXT dividend pays on the bigger position — that compounding is the
     // whole point, so the order matters and the loop can't be collapsed.
     // The server only sends dividends this position was actually entitled to
-    // (held through the ex-date, and already paid out).
+    // (held through the ex-date, and already paid out). The server gates by
+    // the ticker's buy date, so a holding with its own `buyDate` re-gates here.
     let shares = h.invested / bp;
     let cash = 0;             // dividends we couldn't reinvest (no price yet)
     let sharesPrev = shares;  // position as of the previous close, so a dividend
     let cashPrev = 0;         // paid TODAY counts as part of today's gain
     let received = 0;
     for (const d of dividends[h.ticker] || []) {
+      if (h.buyDate && d.exDate < h.buyDate) continue;
       const amount = shares * d.rate;
       received += amount;
       if (d.reinvestPrice > 0) shares += amount / d.reinvestPrice;
@@ -140,7 +145,7 @@ function calcPortfolio(portfolio, prices, basePrices, dividends = {}, asOf = nul
     // overnight. Measure its first day from the price actually paid, so the
     // buyer isn't handed a gain (or loss) from a gap they never sat through.
     // This resolves itself tomorrow, when a real prior close exists.
-    const boughtToday = asOf && buyDates[h.ticker] >= asOf;
+    const boughtToday = asOf && buyDate >= asOf;
     const prevRef = boughtToday ? bp : prevClose;
 
     const val = shares * cp + cash;

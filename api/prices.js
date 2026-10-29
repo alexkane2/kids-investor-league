@@ -12,7 +12,7 @@
 //                position was bought, each annotated with the closing price on
 //                its pay date so the app can reinvest it into more shares.
 
-const TICKERS = ["AMZN", "AVGE", "VOO", "QQQ", "SCHD", "SGOV", "GDX", "AVSC", "SPMO", "QQQM", "AVUV", "AVDV", "AVEM", "TSLA", "SPCX"];
+const TICKERS = ["AMZN", "AVGE", "VOO", "QQQ", "SCHD", "SGOV", "GDX", "AVSC", "TSLA", "SPCX", "CMG", "MCD", "TGT"];
 
 // Fixed starting line: the trading day the league began. "Total" gains are
 // measured from this day's market open and stay anchored here permanently.
@@ -23,16 +23,15 @@ const ANCHOR_DATE = "2026-06-17";
 // mid-league switch isn't credited with moves from before the money went in.
 // It also gates dividends: you only collect one if you held through the ex-date.
 //
-// NOTE: buy dates are per TICKER, not per person. If two people ever hold the
-// same ticker bought on different dates, this needs to move onto the holding.
+// NOTE: buy dates are per TICKER, not per person. When two people hold the
+// same ticker bought on different dates, leave the earlier one here and give
+// the later holding its own `buyDate` in PORTFOLIOS (Hudson's AMZN does this).
 const LATER_BUYS = {
-  SPMO: "2026-09-23",  // Hudson's switch out of his five stocks
-  QQQM: "2026-09-23",
-  AVUV: "2026-09-23",
-  AVDV: "2026-09-23",
-  AVEM: "2026-09-23",
   TSLA: "2026-09-23",  // Al's switch out of IGV/CRCL/IBIT
   SPCX: "2026-09-23",
+  CMG: "2026-10-29",   // Hudson's switch out of his ETFs (his AMZN is on the holding)
+  MCD: "2026-10-29",
+  TGT: "2026-10-29",
 };
 
 const buyDateFor = ticker => LATER_BUYS[ticker] || ANCHOR_DATE;

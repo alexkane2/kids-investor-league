@@ -59,8 +59,9 @@ app still serves prices and keeps the last known dividend history rather than
 wiping it to zero. `dividendsOk: false` in the API response flags that case.
 
 Two things to know about the current model: buy dates live per *ticker* in
-`LATER_BUYS`, so two people holding the same ticker bought on different dates
-would need that moved onto the holding. And bars are fetched with
+`LATER_BUYS`, so when two people hold the same ticker bought on different
+dates, the later holding carries its own `buyDate` in `PORTFOLIOS` (Hudson's
+AMZN, bought after North's). And bars are fetched with
 `adjustment=split` on purpose — `adjustment=all` would bake dividends into the
 prices and count them twice.
 
