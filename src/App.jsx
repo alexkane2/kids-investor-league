@@ -34,7 +34,20 @@ const PORTFOLIOS = [
     bg: "#fffbf0",
     border: "#f5a623",
     accent: "#ffd47e",
-    holdings: [{ ticker: "AVGE", invested: 300 }],
+    // Sold AVGE after the 11/30/26 close at the live price for $289.19 — a
+    // $10.81 loss on the original $300, after September's dividend had been
+    // reinvested — and put 80% into SPMO and 20% into SCHD at the live price.
+    // SCHD needs BOTH `buyPrice` and `buyDate` on the holding: Violet has held
+    // SCHD since the league's start, so the ticker's shared base price and
+    // dividend history are hers. Without them this holding would inherit her
+    // June purchase price and collect two dividends it was never entitled to.
+    stake: 300,
+    realizedGain: -10.81,
+    realizedNote: "sold AVGE",
+    holdings: [
+      { ticker: "SPMO", invested: 231.35, buyPrice: 126.26 },
+      { ticker: "SCHD", invested: 57.84, buyPrice: 35.43, buyDate: "2026-11-30" },
+    ],
   },
   {
     id: "violet",
