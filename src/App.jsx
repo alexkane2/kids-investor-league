@@ -98,16 +98,20 @@ const PORTFOLIOS = [
     border: "#5c6bc0",
     accent: "#aeb6e8",
     // Sold SPMO on 8/25/26 for $282.50 (a $17.50 loss) and split it across
-    // IGV/CRCL/IBIT. Sold those on 9/23/26 at the live price for $304.14
-    // (a $21.64 gain), so $4.14 is banked overall against the original $300,
-    // and went 50/50 into TSLA and SPCX at the live price. `buyPrice` pins
-    // the purchase to that moment instead of the day's open.
+    // IGV/CRCL/IBIT. Sold those on 9/23/26 for $304.14 (a $21.64 gain) and
+    // went 50/50 into TSLA/SPCX. Sold those mid-session on 12/1/26 at the
+    // live price for $306.33 (a $6.33 gain), so $10.47 is banked overall
+    // against the original $300, and split it evenly four ways at the live
+    // price. `buyPrice` pins each purchase to that moment rather than the
+    // day's open, since the sale happened while the market was open.
     stake: 300,
-    realizedGain: 4.14,
+    realizedGain: 10.47,
     realizedNote: "past trades",
     holdings: [
-      { ticker: "TSLA", invested: 152.07, buyPrice: 380.355 },
-      { ticker: "SPCX", invested: 152.07, buyPrice: 152.045 },
+      { ticker: "ANET", invested: 76.58, buyPrice: 193.86 },
+      { ticker: "GLW", invested: 76.58, buyPrice: 116.775 },
+      { ticker: "CEG", invested: 76.58, buyPrice: 249.905 },
+      { ticker: "ELAN", invested: 76.59, buyPrice: 26.38 },
     ],
   },
 ];
