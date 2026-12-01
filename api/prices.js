@@ -38,6 +38,16 @@ const LATER_BUYS = {
 
 const buyDateFor = ticker => LATER_BUYS[ticker] || ANCHOR_DATE;
 
+// OTC-listed securities (foreign ADRs, mostly) are not carried on the IEX
+// feed — asking for them there returns nothing at all, silently. They have to
+// be requested from Alpaca's `otc` feed instead, so every market-data call is
+// split into an IEX group and an OTC group and the results merged.
+const OTC_TICKERS = ["IMBBY"];
+const feedGroups = () => [
+  { feed: "iex", symbols: TICKERS.filter(t => !OTC_TICKERS.includes(t)) },
+  { feed: "otc", symbols: TICKERS.filter(t => OTC_TICKERS.includes(t)) },
+].filter(g => g.symbols.length > 0);
+
 // Market dates are US/Eastern. Using the UTC date would roll over at 8pm ET
 // and start asking for a session that hasn't happened yet.
 const marketToday = () => new Date().toLocaleDateString("en-CA", { timeZone: "America/New_York" });
@@ -101,7 +111,8 @@ export default async function handler(req, res) {
 
   // One snapshot call gives us, per ticker, the latest trade (current price),
   // today's daily bar (whose open `o` is today's market open) and yesterday's close.
-  const snapshotUrl = `https://data.alpaca.markets/v2/stocks/snapshots?symbols=${symbols}&feed=iex`;
+  const snapshotUrls = feedGroups().map(g =>
+    `https://data.alpaca.markets/v2/stocks/snapshots?symbols=${g.symbols.join(",")}&feed=${g.feed}`);
 
   // Every daily bar from the league's start through today. This one range
   // serves both purchase prices (the open on a buy date) and dividend
@@ -110,20 +121,21 @@ export default async function handler(req, res) {
   // adjustment=split is deliberate and load-bearing: it back-adjusts splits but
   // NOT dividends. Switching to adjustment=all would fold dividends into the
   // prices themselves, and we would then count them a second time below.
-  const barsUrl = `https://data.alpaca.markets/v2/stocks/bars?symbols=${symbols}&timeframe=1Day&start=${ANCHOR_DATE}&end=${nextDay(asOf)}&feed=iex&adjustment=split&limit=1000`;
+  const barsUrls = feedGroups().map(g =>
+    `https://data.alpaca.markets/v2/stocks/bars?symbols=${g.symbols.join(",")}&timeframe=1Day&start=${ANCHOR_DATE}&end=${nextDay(asOf)}&feed=${g.feed}&adjustment=split&limit=1000`);
 
   // Cash dividends declared over the same window.
   const divUrl = `https://data.alpaca.markets/v1/corporate-actions?symbols=${symbols}&types=cash_dividend&start=${ANCHOR_DATE}&end=${asOf}&limit=1000`;
 
   try {
-    const [snapRes, barsResult, divResult] = await Promise.all([
-      fetch(snapshotUrl, { headers }),
-      fetchAllPages(barsUrl, headers, (acc, json) => {
+    const [snapResList, barsResults, divResult] = await Promise.all([
+      Promise.all(snapshotUrls.map(u => fetch(u, { headers }))),
+      Promise.all(barsUrls.map(u => fetchAllPages(u, headers, (acc, json) => {
         for (const [sym, bars] of Object.entries(json?.bars || {})) {
           if (!Array.isArray(bars)) continue;
           acc[sym] = (acc[sym] || []).concat(bars);
         }
-      }),
+      }))),
       // Some response shapes nest the action lists under `corporate_actions`,
       // others put them at the top level — accept either.
       fetchAllPages(divUrl, headers, (acc, json) => {
@@ -135,16 +147,26 @@ export default async function handler(req, res) {
       }),
     ]);
 
-    if (!snapRes.ok) {
-      const detail = await snapRes.text().catch(() => "");
-      res.status(snapRes.status).json({ error: `Alpaca ${snapRes.status}`, detail: detail.slice(0, 200) });
-      return;
+    // The IEX group is the one that matters: if it fails there are no prices at
+    // all. An OTC failure only costs the OTC holdings, so it degrades instead.
+    const feedErrors = {};
+    const snapshots = {};
+    for (let i = 0; i < snapResList.length; i++) {
+      const r = snapResList[i], feed = feedGroups()[i].feed;
+      if (!r.ok) {
+        feedErrors[feed] = `${r.status} ${(await r.text().catch(() => "")).slice(0, 120)}`;
+        if (feed === "iex") {
+          res.status(r.status).json({ error: `Alpaca ${r.status}`, detail: feedErrors.iex });
+          return;
+        }
+        continue;
+      }
+      const json = await r.json();
+      Object.assign(snapshots, json?.snapshots || json || {});
     }
 
     // The multi-symbol snapshots endpoint returns a map keyed by ticker
     // (some API versions nest it under a `snapshots` key — handle both).
-    const snapData = await snapRes.json();
-    const snapshots = snapData?.snapshots || snapData || {};
     const prices = {};
     for (const [ticker, snap] of Object.entries(snapshots)) {
       if (!snap || !TICKERS.includes(ticker)) continue;
@@ -165,7 +187,8 @@ export default async function handler(req, res) {
       return;
     }
 
-    const bars = barsResult.data;
+    const bars = {};
+    for (const r of barsResults) Object.assign(bars, r.data);
 
     // Purchase price per ticker: the open on its buy date. Non-fatal if the bar
     // is missing — the app shows "—" for that holding until the data lands.
@@ -225,6 +248,9 @@ export default async function handler(req, res) {
       // Surfaced so a missing-dividend problem is diagnosable from the payload
       // rather than looking like every stock simply stopped paying.
       dividendsOk: divResult.ok,
+      // Names any feed that refused, so a missing OTC price is diagnosable
+      // rather than looking like the ticker simply stopped trading.
+      feedErrors,
     });
   } catch (err) {
     res.status(500).json({ error: err.message || "Unknown server error" });
