@@ -12,7 +12,7 @@
 //                position was bought, each annotated with the closing price on
 //                its pay date so the app can reinvest it into more shares.
 
-const TICKERS = ["AMZN", "AVGE", "VOO", "QQQ", "SCHD", "SGOV", "GDX", "AVSC", "TSLA", "SPCX", "CMG", "MCD", "TGT", "SPMO", "ANET", "GLW", "CEG", "ELAN"];
+const TICKERS = ["AMZN", "VOO", "QQQ", "SCHD", "SGOV", "AVSC", "CMG", "MCD", "TGT", "SPMO", "CAKE", "OSCR", "SITM", "ANET", "ANT"];
 
 // Fixed starting line: the trading day the league began. "Total" gains are
 // measured from this day's market open and stay anchored here permanently.
@@ -27,17 +27,16 @@ const ANCHOR_DATE = "2026-06-17";
 // same ticker bought on different dates, leave the earlier one here and give
 // the later holding its own `buyDate` in PORTFOLIOS (Hudson's AMZN does this).
 const LATER_BUYS = {
-  TSLA: "2026-09-23",  // Al's switch out of IGV/CRCL/IBIT
-  SPCX: "2026-09-23",
   CMG: "2026-10-29",   // Hudson's switch out of his ETFs (his AMZN is on the holding)
   MCD: "2026-10-29",
   TGT: "2026-10-29",
   SPMO: "2026-11-30",  // Cameron's switch out of AVGE (his SCHD is on the holding,
                        // since Violet has held SCHD since the league's start)
-  ANET: "2026-12-01",  // Al's switch out of TSLA/SPCX. Nobody else holds these
-  GLW: "2026-12-01",   // four, so the buy date can live on the ticker. It also
-  CEG: "2026-12-01",   // gates dividends: GLW and CEG both went ex-dividend in
-  ELAN: "2026-12-01",  // August, and Al is not entitled to those.
+  CAKE: "2026-12-08",  // Al's weekly rebalance. Nobody else holds these five,
+  OSCR: "2026-12-08",  // so the buy date lives on the ticker (his holdings
+  SITM: "2026-12-08",  // carry it too). It also gates dividends.
+  ANET: "2026-12-08",
+  ANT: "2026-12-08",
 };
 
 const buyDateFor = ticker => LATER_BUYS[ticker] || ANCHOR_DATE;
