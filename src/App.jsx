@@ -97,19 +97,19 @@ const PORTFOLIOS = [
     bg: "#f4f5fc",
     border: "#5c6bc0",
     accent: "#aeb6e8",
-    // Earlier switches (SPMO, IGV/CRCL/IBIT, TSLA/SPCX) had banked $10.47.
-    // Weekly rebalance 12/8/26: sold ANET/GLW/CEG/ELAN at the live price for
-    // $301.55 (a $4.78 loss), so $5.69 is banked overall against the original
-    // $300, and split it evenly into CAKE/OSCR/SITM/ANET/ANT at the live price.
+    // Earlier switches and weekly rebalances had banked $5.69.
+    // Weekly rebalance 12/15/26: sold CAKE/OSCR/SITM/ANET/ANT at the live price
+    // for $306.54 (a $4.99 gain), so $10.68 is banked overall against the original
+    // $300, and split it evenly into ANT/RVMD/LSCC/ABNB/EXPD at the live price.
     stake: 300,
-    realizedGain: 5.69,
+    realizedGain: 10.68,
     realizedNote: "past trades",
     holdings: [
-      { ticker: "CAKE", invested: 60.31, buyPrice: 101.165, buyDate: "2026-12-08" },
-      { ticker: "OSCR", invested: 60.31, buyPrice: 24.89, buyDate: "2026-12-08" },
-      { ticker: "SITM", invested: 60.31, buyPrice: 129.4, buyDate: "2026-12-08" },
-      { ticker: "ANET", invested: 60.31, buyPrice: 194.05, buyDate: "2026-12-08" },
-      { ticker: "ANT", invested: 60.31, buyPrice: 112.57, buyDate: "2026-12-08" },
+      { ticker: "ANT", invested: 61.30, buyPrice: 127.3, buyDate: "2026-12-15" },
+      { ticker: "RVMD", invested: 61.31, buyPrice: 178.08, buyDate: "2026-12-15" },
+      { ticker: "LSCC", invested: 61.31, buyPrice: 157.355, buyDate: "2026-12-15" },
+      { ticker: "ABNB", invested: 61.31, buyPrice: 185.06, buyDate: "2026-12-15" },
+      { ticker: "EXPD", invested: 61.31, buyPrice: 197.32, buyDate: "2026-12-15" },
     ],
   },
 ];
