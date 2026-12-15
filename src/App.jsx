@@ -100,16 +100,16 @@ const PORTFOLIOS = [
     // Earlier switches and weekly rebalances had banked $5.69.
     // Weekly rebalance 12/15/26: sold CAKE/OSCR/SITM/ANET/ANT at the live price
     // for $306.54 (a $4.99 gain), so $10.68 is banked overall against the original
-    // $300, and split it evenly into ANT/RVMD/LSCC/ABNB/EXPD at the live price.
+    // $300, and split it evenly into JNJ/META/PEP/ANT/LSCC at the 9:00 AM price.
     stake: 300,
     realizedGain: 10.68,
     realizedNote: "past trades",
     holdings: [
-      { ticker: "ANT", invested: 61.30, buyPrice: 127.3, buyDate: "2026-12-15" },
-      { ticker: "RVMD", invested: 61.31, buyPrice: 178.08, buyDate: "2026-12-15" },
+      { ticker: "JNJ", invested: 61.30, buyPrice: 257.42, buyDate: "2026-12-15" },
+      { ticker: "META", invested: 61.31, buyPrice: 668.74, buyDate: "2026-12-15" },
+      { ticker: "PEP", invested: 61.31, buyPrice: 138.495, buyDate: "2026-12-15" },
+      { ticker: "ANT", invested: 61.31, buyPrice: 127.3, buyDate: "2026-12-15" },
       { ticker: "LSCC", invested: 61.31, buyPrice: 157.355, buyDate: "2026-12-15" },
-      { ticker: "ABNB", invested: 61.31, buyPrice: 185.06, buyDate: "2026-12-15" },
-      { ticker: "EXPD", invested: 61.31, buyPrice: 197.32, buyDate: "2026-12-15" },
     ],
   },
 ];
