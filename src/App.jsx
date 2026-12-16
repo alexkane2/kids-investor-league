@@ -97,19 +97,19 @@ const PORTFOLIOS = [
     bg: "#f4f5fc",
     border: "#5c6bc0",
     accent: "#aeb6e8",
-    // Earlier switches and weekly rebalances had banked $5.69.
-    // Weekly rebalance 12/15/26: sold CAKE/OSCR/SITM/ANET/ANT at the live price
-    // for $306.54 (a $4.99 gain), so $10.68 is banked overall against the original
-    // $300, and split it evenly into JNJ/META/PEP/ANT/LSCC at the 9:00 AM price.
+    // Earlier switches and weekly rebalances had banked $10.68.
+    // Rebalance 12/16/26 (Wednesday, on request): sold JNJ/META/PEP/ANT/LSCC at the
+    // live price for $306.96 (a $0.42 gain), so $11.10 is banked overall against the
+    // original $300, and split it evenly into ANT/JNJ/LSCC/META/T at the live price.
     stake: 300,
-    realizedGain: 10.68,
+    realizedGain: 11.10,
     realizedNote: "past trades",
     holdings: [
-      { ticker: "JNJ", invested: 61.30, buyPrice: 257.42, buyDate: "2026-12-15" },
-      { ticker: "META", invested: 61.31, buyPrice: 668.74, buyDate: "2026-12-15" },
-      { ticker: "PEP", invested: 61.31, buyPrice: 138.495, buyDate: "2026-12-15" },
-      { ticker: "ANT", invested: 61.31, buyPrice: 127.3, buyDate: "2026-12-15" },
-      { ticker: "LSCC", invested: 61.31, buyPrice: 157.355, buyDate: "2026-12-15" },
+      { ticker: "ANT", invested: 61.39, buyPrice: 126.98, buyDate: "2026-12-16" },
+      { ticker: "JNJ", invested: 61.39, buyPrice: 253.99, buyDate: "2026-12-16" },
+      { ticker: "LSCC", invested: 61.39, buyPrice: 164.505, buyDate: "2026-12-16" },
+      { ticker: "META", invested: 61.39, buyPrice: 665.51, buyDate: "2026-12-16" },
+      { ticker: "T", invested: 61.40, buyPrice: 22.165, buyDate: "2026-12-16" },
     ],
   },
 ];
