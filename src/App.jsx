@@ -97,19 +97,19 @@ const PORTFOLIOS = [
     bg: "#f4f5fc",
     border: "#5c6bc0",
     accent: "#aeb6e8",
-    // Earlier switches and weekly rebalances had banked $10.68.
-    // Rebalance 12/16/26 (Wednesday, on request): sold JNJ/META/PEP/ANT/LSCC at the
-    // live price for $306.96 (a $0.42 gain), so $11.10 is banked overall against the
-    // original $300, and split it evenly into ANT/JNJ/LSCC/META/T at the live price.
+    // Earlier switches and weekly rebalances had banked $11.10.
+    // Weekly rebalance 12/22/26: sold ANT/JNJ/LSCC/META/T at the live price for
+    // $332.36 (a $25.40 gain), so $36.50 is banked overall against the original
+    // $300, and split it evenly into AVGO/RKLB/NET/COP/TMO at the live price.
     stake: 300,
-    realizedGain: 11.10,
+    realizedGain: 36.50,
     realizedNote: "past trades",
     holdings: [
-      { ticker: "ANT", invested: 61.39, buyPrice: 126.98, buyDate: "2026-12-16" },
-      { ticker: "JNJ", invested: 61.39, buyPrice: 253.99, buyDate: "2026-12-16" },
-      { ticker: "LSCC", invested: 61.39, buyPrice: 164.505, buyDate: "2026-12-16" },
-      { ticker: "META", invested: 61.39, buyPrice: 665.51, buyDate: "2026-12-16" },
-      { ticker: "T", invested: 61.40, buyPrice: 22.165, buyDate: "2026-12-16" },
+      { ticker: "AVGO", invested: 66.47, buyPrice: 382.02, buyDate: "2026-12-22" },
+      { ticker: "RKLB", invested: 66.47, buyPrice: 57.485, buyDate: "2026-12-22" },
+      { ticker: "NET", invested: 66.47, buyPrice: 387.36, buyDate: "2026-12-22" },
+      { ticker: "COP", invested: 66.47, buyPrice: 135.67, buyDate: "2026-12-22" },
+      { ticker: "TMO", invested: 66.48, buyPrice: 720.11, buyDate: "2026-12-22" },
     ],
   },
 ];
