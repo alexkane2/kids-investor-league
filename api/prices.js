@@ -12,7 +12,7 @@
 //                position was bought, each annotated with the closing price on
 //                its pay date so the app can reinvest it into more shares.
 
-const TICKERS = ["AMZN", "VOO", "QQQ", "SCHD", "SGOV", "AVSC", "CMG", "MCD", "TGT", "SPMO", "AVGO", "RKLB", "NET", "COP", "TMO"];
+const TICKERS = ["AMZN", "VOO", "QQQ", "SCHD", "SGOV", "AVSC", "CMG", "MCD", "TGT", "SPMO", "NET", "PSX", "CRWD", "BKR", "AVGO"];
 
 // Fixed starting line: the trading day the league began. "Total" gains are
 // measured from this day's market open and stay anchored here permanently.
@@ -32,11 +32,11 @@ const LATER_BUYS = {
   TGT: "2026-10-29",
   SPMO: "2026-11-30",  // Cameron's switch out of AVGE (his SCHD is on the holding,
                        // since Violet has held SCHD since the league's start)
-  AVGO: "2026-12-22",  // Al's weekly rebalance. Nobody else holds these five,
-  RKLB: "2026-12-22",  // so the buy date lives on the ticker (his holdings
-  NET: "2026-12-22",   // carry it too). It also gates dividends.
-  COP: "2026-12-22",
-  TMO: "2026-12-22",
+  NET: "2026-12-22",   // Al's rebalance. Nobody else holds these five,
+  PSX: "2026-12-22",   // so the buy date lives on the ticker (his holdings
+  CRWD: "2026-12-22",  // carry it too). It also gates dividends.
+  BKR: "2026-12-22",
+  AVGO: "2026-12-22",
 };
 
 const buyDateFor = ticker => LATER_BUYS[ticker] || ANCHOR_DATE;

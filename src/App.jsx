@@ -97,19 +97,19 @@ const PORTFOLIOS = [
     bg: "#f4f5fc",
     border: "#5c6bc0",
     accent: "#aeb6e8",
-    // Earlier switches and weekly rebalances had banked $11.10.
-    // Weekly rebalance 12/22/26: sold ANT/JNJ/LSCC/META/T at the live price for
-    // $332.36 (a $25.40 gain), so $36.50 is banked overall against the original
-    // $300, and split it evenly into AVGO/RKLB/NET/COP/TMO at the live price.
+    // Earlier switches and weekly rebalances had banked $36.50, the last at 9:00 AM Central
+    // on 12/22/26. Second switch that day, when the tracker's ranking changed: sold
+    // AVGO/RKLB/NET/COP/TMO at the 11:16 AM live price for $331.37 (a $0.99 loss), so $35.51
+    // is banked against the original $300, split evenly into NET/PSX/CRWD/BKR/AVGO.
     stake: 300,
-    realizedGain: 36.50,
+    realizedGain: 35.51,
     realizedNote: "past trades",
     holdings: [
-      { ticker: "AVGO", invested: 66.47, buyPrice: 382.02, buyDate: "2026-12-22" },
-      { ticker: "RKLB", invested: 66.47, buyPrice: 57.485, buyDate: "2026-12-22" },
-      { ticker: "NET", invested: 66.47, buyPrice: 387.36, buyDate: "2026-12-22" },
-      { ticker: "COP", invested: 66.47, buyPrice: 135.67, buyDate: "2026-12-22" },
-      { ticker: "TMO", invested: 66.48, buyPrice: 720.11, buyDate: "2026-12-22" },
+      { ticker: "NET", invested: 66.27, buyPrice: 387.18, buyDate: "2026-12-22" },
+      { ticker: "PSX", invested: 66.27, buyPrice: 249.87, buyDate: "2026-12-22" },
+      { ticker: "CRWD", invested: 66.27, buyPrice: 253.35, buyDate: "2026-12-22" },
+      { ticker: "BKR", invested: 66.28, buyPrice: 47.75, buyDate: "2026-12-22" },
+      { ticker: "AVGO", invested: 66.28, buyPrice: 384.25, buyDate: "2026-12-22" },
     ],
   },
 ];
